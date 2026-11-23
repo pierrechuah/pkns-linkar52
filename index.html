@@ -59,7 +59,7 @@
 
     <!-- Fonts loaded directly to avoid @import chain delay -->
     <link rel="stylesheet" href="/assets/css/fonts/fonts.css" />
-    <link rel="stylesheet" href="/assets/css/style.css?v=20261106" />
+    <link rel="stylesheet" href="/assets/css/style.css?v=20261123d" />
 
     <!-- Glide CSS synchronous (hero-area, keep blocking to protect LCP); JS sync in head -->
     <link rel="stylesheet" href="/assets/vendor/css/glide.core.min.css" />
@@ -2868,6 +2868,123 @@
       <div class="w-100" style="height: 200vh"></div>
     </div>
     <!-- Section Six End -->
+
+    <!-- Latest Happenings Start -->
+    <section id="latest-happenings" class="latest-happenings" aria-labelledby="lh-heading">
+      <div class="lh-bg"></div>
+      <div class="lh-stage">
+      <div class="lh-decor tr"></div>
+      <div class="lh-decor bl"></div>
+      <div class="lh-text">
+        <div class="lh-default">
+          <h2 id="lh-heading" class="lh-title">Perkembangan<br />Terkini</h2>
+          <p class="lh-sub">Ikuti Perkembangan Terkini Linkar 52</p>
+        </div>
+        <div class="lh-detail active" data-for="0">
+          <h3>Invest In Your Dream</h3>
+          <p class="lh-meta">Majlis</p>
+          <p class="lh-date">1 Nov 2026</p>
+          <p class="lh-desc">Hari yang penuh keseronokan dengan bengkel gaya hidup serta sesi lawatan ke unit pameran</p>
+        </div>
+        <div class="lh-detail" data-for="1">
+          <h3>Your Modern Abode</h3>
+          <p class="lh-meta">Bicara Hartanah IHerng</p>
+          <p class="lh-date">23 Nov 2025</p>
+          <p class="lh-desc">Alami pembangunan gaya hidup berorientasikan transit terkini di Shah Alam!</p>
+        </div>
+        <div class="lh-detail" data-for="2">
+          <h3>POV Linkar52</h3>
+          <p class="lh-date">27 Feb 2026</p>
+          <p class="lh-desc">Tuntut semula waktu pagi anda. Tuntut semula waktu petang anda. Luangkan lebih banyak masa untuk perkara yang lebih bermakna.</p>
+        </div>
+        <div class="lh-detail" data-for="3">
+          <h3>Raya bersama Linkar52</h3>
+          <p class="lh-meta">Majlis Sambutan Perayaan</p>
+          <p class="lh-date">1 Nov 2026</p>
+          <p class="lh-desc">Satu sambutan perayaan yang meriah, dipenuhi dengan budaya, aneka cita rasa, serta detik-detik bermakna bersama insan-insan tersayang!</p>
+        </div>
+      </div>
+      <div class="lh-panel">
+        <div class="lh-track" id="lh-track">
+          <button type="button" class="lh-card c1" data-video="/assets/happenings/lh-invest.mp4" data-title="Invest In Your Dream"><span class="lh-play"></span><span class="lh-card-title">Invest In<br />Your Dream</span></button>
+          <button type="button" class="lh-card c2" data-video="/assets/happenings/lh-iherng.mp4" data-title="Bicara Hartanah IHerng"><span class="lh-play"></span><span class="lh-card-title">Bicara Hartanah<br />IHerng</span></button>
+          <button type="button" class="lh-card c3" data-video="/assets/happenings/lh-pov.mp4" data-title="POV Linkar52"><span class="lh-play"></span><span class="lh-card-title">POV<br />Linkar 52</span></button>
+          <button type="button" class="lh-card c4" data-video="/assets/happenings/lh-raya.mp4" data-title="Meriahkan Raya bersama Linkar52"><span class="lh-play"></span><span class="lh-card-title">Meriahkan Raya bersama Linkar 52</span></button>
+        </div>
+      </div>
+      <div class="lh-controls">
+        <button type="button" class="lh-arrow" id="lh-prev" aria-label="Sebelumnya">&#8592;</button>
+        <button type="button" class="lh-arrow" id="lh-next" aria-label="Seterusnya">&#8594;</button>
+        <div class="lh-progress"><span id="lh-bar"></span></div>
+      </div>
+      </div>
+    </section>
+    <div class="lh-modal" id="lh-modal" role="dialog" aria-modal="true" aria-label="Video">
+      <div class="lh-modal-box" id="lh-modal-box"></div>
+    </div>
+    <script>
+      (function () {
+        var sec = document.getElementById("latest-happenings");
+        if (!sec) return;
+        var track = document.getElementById("lh-track"),
+          cards = track.querySelectorAll(".lh-card"),
+          details = sec.querySelectorAll(".lh-detail"),
+          prev = document.getElementById("lh-prev"),
+          next = document.getElementById("lh-next"),
+          bar = document.getElementById("lh-bar"),
+          modal = document.getElementById("lh-modal"),
+          box = document.getElementById("lh-modal-box"),
+          step = 322, idx = 0, noVideo = "Video akan dipaparkan tidak lama lagi.";
+        function fit() { sec.style.setProperty("--lh-s", sec.clientWidth / 1440); }
+        /* Last card must end fully inside the 1440px frame (right edge at x=1400). */
+        var maxOff = Math.max(0, cards.length * 292 + (cards.length - 1) * 30 - (1400 - 631));
+        function maxIdx() { return Math.ceil(maxOff / step); }
+        function render() {
+          var m = maxIdx();
+          idx = Math.min(Math.max(idx, 0), m);
+          var off = Math.min(idx * step, maxOff);
+          track.style.transform = "translateX(" + -off + "px)";
+          prev.disabled = idx === 0;
+          next.disabled = idx >= m;
+          var w = 100 / cards.length;
+          bar.style.width = w + "%";
+          bar.style.left = maxOff ? (off / maxOff) * (100 - w) + "%" : "0";
+        }
+        prev.addEventListener("click", function () { idx--; render(); });
+        next.addEventListener("click", function () { idx++; render(); });
+        window.addEventListener("resize", function () { fit(); render(); });
+        fit();
+        cards.forEach(function (c, i) {
+          c.addEventListener("mouseenter", function () {
+            sec.classList.add("is-hover");
+            sec.querySelector(".lh-bg").style.backgroundImage = "url(/assets/happenings/lh-bg-" + (i + 1) + ".jpg)";
+            details.forEach(function (d) { d.classList.toggle("active", d.getAttribute("data-for") == i); });
+          });
+          c.addEventListener("click", function () {
+            var v = c.getAttribute("data-video");
+            box.innerHTML = '<button type="button" class="lh-close" aria-label="Tutup">&times;</button>';
+            if (!v) {
+              box.insertAdjacentHTML("beforeend", "<p>" + noVideo + "</p>");
+            } else if (/\.(mp4|webm)(\?|$)/i.test(v)) {
+              box.insertAdjacentHTML("beforeend", '<video src="' + v + '" controls autoplay playsinline></video>');
+            } else {
+              box.insertAdjacentHTML("beforeend", '<iframe src="' + v + '" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="' + c.getAttribute("data-title") + '"></iframe>');
+            }
+            modal.classList.add("open");
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push({ event: "latest_happenings_video_click", video_title: c.getAttribute("data-title") });
+          });
+        });
+        sec.addEventListener("mouseleave", function () { sec.classList.remove("is-hover"); });
+        function close() { modal.classList.remove("open"); box.innerHTML = ""; }
+        modal.addEventListener("click", function (e) {
+          if (e.target === modal || e.target.classList.contains("lh-close")) close();
+        });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+        render();
+      })();
+    </script>
+    <!-- Latest Happenings End -->
 
     <!-- Section Seven Start -->
     <div
