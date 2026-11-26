@@ -59,7 +59,7 @@
 
     <!-- Fonts loaded directly to avoid @import chain delay -->
     <link rel="stylesheet" href="/assets/css/fonts/fonts.css" />
-    <link rel="stylesheet" href="/assets/css/style.css?v=20261123d" />
+    <link rel="stylesheet" href="/assets/css/style.css?v=20261126c" />
 
     <!-- Glide CSS synchronous (hero-area, keep blocking to protect LCP); JS sync in head -->
     <link rel="stylesheet" href="/assets/vendor/css/glide.core.min.css" />
@@ -2881,6 +2881,9 @@
       <div class="lh-stage">
       <div class="lh-decor tr"></div>
       <div class="lh-decor bl"></div>
+      <div class="lh-decor m1"></div>
+      <div class="lh-decor m2"></div>
+      <div class="lh-swipe">Swipe to watch videos</div>
       <div class="lh-text">
         <div class="lh-default">
           <h2 id="lh-heading" class="lh-title">Latest<br />Happenings</h2>
@@ -2933,42 +2936,79 @@
         var sec = document.getElementById("latest-happenings");
         if (!sec) return;
         var track = document.getElementById("lh-track"),
-          cards = track.querySelectorAll(".lh-card"),
+          cards = Array.prototype.slice.call(track.querySelectorAll(".lh-card")),
           details = sec.querySelectorAll(".lh-detail"),
+          panel = sec.querySelector(".lh-panel"),
           prev = document.getElementById("lh-prev"),
           next = document.getElementById("lh-next"),
           bar = document.getElementById("lh-bar"),
+          bg = sec.querySelector(".lh-bg"),
           modal = document.getElementById("lh-modal"),
           box = document.getElementById("lh-modal-box"),
-          step = 322, idx = 0, noVideo = "Video coming soon.";
-        function fit() { sec.style.setProperty("--lh-s", sec.clientWidth / 1440); }
-        /* Last card must end fully inside the 1440px frame (right edge at x=1400). */
-        var maxOff = Math.max(0, cards.length * 292 + (cards.length - 1) * 30 - (1400 - 631));
-        function maxIdx() { return Math.ceil(maxOff / step); }
+          mq = window.matchMedia("(max-width: 991px)"),
+          noVideo = "Video coming soon.", closeLabel = "Close",
+          orderDesktop = [0, 1, 2, 3], orderMobile = [1, 0, 2, 3], /* mobile design shows IHerng first */
+          idx = 0, opened = false;
+        function cfg() {
+          return mq.matches
+            ? { base: 390, w: 227, gap: 21, start: 20, end: 370 }
+            : { base: 1440, w: 292, gap: 30, start: 631, end: 1400 };
+        }
+        function order() { return mq.matches ? orderMobile : orderDesktop; }
+        function step() { var c = cfg(); return c.w + c.gap; }
+        function maxOff() {
+          var c = cfg(), n = cards.length;
+          return Math.max(0, n * c.w + (n - 1) * c.gap - (c.end - c.start));
+        }
+        function maxIdx() { return Math.ceil(maxOff() / step()); }
+        function show(cardIndex) {
+          bg.style.backgroundImage = "url(/assets/happenings/lh-bg-" + (cardIndex + 1) + ".jpg)";
+          details.forEach(function (d) { d.classList.toggle("active", d.getAttribute("data-for") == cardIndex); });
+        }
         function render() {
-          var m = maxIdx();
+          var m = maxIdx(), o = order();
           idx = Math.min(Math.max(idx, 0), m);
-          var off = Math.min(idx * step, maxOff);
+          cards.forEach(function (c, i) { c.style.order = o.indexOf(i); });
+          var off = Math.min(idx * step(), maxOff());
           track.style.transform = "translateX(" + -off + "px)";
           prev.disabled = idx === 0;
           next.disabled = idx >= m;
           var w = 100 / cards.length;
           bar.style.width = w + "%";
-          bar.style.left = maxOff ? (off / maxOff) * (100 - w) + "%" : "0";
+          bar.style.left = maxOff() ? (off / maxOff()) * (100 - w) + "%" : "0";
+          if (mq.matches && opened) { sec.classList.add("is-hover"); show(o[Math.min(idx, o.length - 1)]); }
         }
-        prev.addEventListener("click", function () { idx--; render(); });
-        next.addEventListener("click", function () { idx++; render(); });
-        window.addEventListener("resize", function () { fit(); render(); });
-        fit();
+        function fit() { sec.style.setProperty("--lh-s", sec.clientWidth / cfg().base); }
+        function go(d) {
+          if (mq.matches) opened = true;
+          idx += d; render();
+        }
+        prev.addEventListener("click", function () { go(-1); });
+        next.addEventListener("click", function () { go(1); });
+        function relayout() {
+          sec.classList.remove("is-hover");
+          opened = false; idx = 0;
+          fit(); render();
+        }
+        window.addEventListener("resize", function () { fit(); });
+        if (mq.addEventListener) mq.addEventListener("change", relayout);
+        /* mobile: swipe the cards */
+        var sx = null;
+        panel.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+        panel.addEventListener("touchend", function (e) {
+          if (sx === null) return;
+          var dx = e.changedTouches[0].clientX - sx; sx = null;
+          if (Math.abs(dx) > 30) go(dx < 0 ? 1 : -1);
+        });
         cards.forEach(function (c, i) {
           c.addEventListener("mouseenter", function () {
+            if (mq.matches) return;
             sec.classList.add("is-hover");
-            sec.querySelector(".lh-bg").style.backgroundImage = "url(/assets/happenings/lh-bg-" + (i + 1) + ".jpg)";
-            details.forEach(function (d) { d.classList.toggle("active", d.getAttribute("data-for") == i); });
+            show(i);
           });
           c.addEventListener("click", function () {
             var v = c.getAttribute("data-video");
-            box.innerHTML = '<button type="button" class="lh-close" aria-label="Close">&times;</button>';
+            box.innerHTML = '<button type="button" class="lh-close" aria-label="' + closeLabel + '">&times;</button>';
             if (!v) {
               box.insertAdjacentHTML("beforeend", "<p>" + noVideo + "</p>");
             } else if (/\.(mp4|webm)(\?|$)/i.test(v)) {
@@ -2981,12 +3021,13 @@
             window.dataLayer.push({ event: "latest_happenings_video_click", video_title: c.getAttribute("data-title") });
           });
         });
-        sec.addEventListener("mouseleave", function () { sec.classList.remove("is-hover"); });
+        sec.addEventListener("mouseleave", function () { if (!mq.matches) sec.classList.remove("is-hover"); });
         function close() { modal.classList.remove("open"); box.innerHTML = ""; }
         modal.addEventListener("click", function (e) {
           if (e.target === modal || e.target.classList.contains("lh-close")) close();
         });
         document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+        fit();
         render();
       })();
     </script>
