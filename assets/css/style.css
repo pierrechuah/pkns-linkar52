@@ -68,7 +68,7 @@
   .lh-title { font-weight: 600; font-size: 45px; line-height: 46px; margin: 0 0 16px; }
   .lh-title-long { font-size: 36px; line-height: 42px; }
   .lh-sub { font-size: 20px; line-height: 25px; width: 207px; }
-  .lh-detail h3 { font-weight: 600; font-size: 45px; line-height: 46px; margin: 0 0 12px; max-width: 288px; }
+  .lh-detail h3 { font-weight: 600; font-size: 36px; line-height: 40px; margin: 0 0 12px; max-width: 288px; }
   .lh-detail .lh-meta { font-size: 15px; line-height: 25px; }
   .lh-detail .lh-date, .lh-detail .lh-desc { font-size: 12px; line-height: 14px; }
   .lh-detail .lh-date { margin-top: 2px; }
@@ -2749,13 +2749,17 @@ i[data-name="waze"] {
 }
 
 
-/* Keyword sub-line inside section headings */
+/* Keyword sub-line inside section headings: hidden from sight but kept in the
+   page for search engines and screen readers (not display:none). */
 .h2-sub {
-  display: block;
-  font-size: 0.4em;
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0;
-  text-transform: none;
-  margin-top: 0.5em;
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
 }
